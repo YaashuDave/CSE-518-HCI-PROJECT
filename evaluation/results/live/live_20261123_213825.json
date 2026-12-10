@@ -1,0 +1,226 @@
+{
+  "frames": 19431,
+  "fps_median": 31.09916903500876,
+  "steady": {
+    "frames": 238,
+    "jitter_raw_px": 7.763377229085681,
+    "jitter_legacy_ema_px": 5.031558612173344,
+    "jitter_one_euro_px": 5.239427688214033,
+    "jitter_live_cursor_px": 6.318905872741918
+  },
+  "sweep": {
+    "lag_one_euro_ms": 0.0,
+    "lag_legacy_ema_ms": 96.77910001482815,
+    "err_one_euro_px": 50.62767633618621,
+    "err_legacy_ema_px": 146.44134030529975,
+    "hand_detected_fraction": 1.0
+  },
+  "pinch": {
+    "new": {
+      "cues": 15,
+      "detected": 5,
+      "extra_clicks": 11,
+      "precision": 0.3125,
+      "recall": 0.3333333333333333,
+      "f1": 0.3225806451612903
+    },
+    "new_as_recorded": {
+      "cues": 15,
+      "detected": 5,
+      "extra_clicks": 11,
+      "precision": 0.3125,
+      "recall": 0.3333333333333333,
+      "f1": 0.3225806451612903
+    },
+    "legacy_replay": {
+      "cues": 15,
+      "detected": 15,
+      "extra_clicks": 18,
+      "precision": 0.45454545454545453,
+      "recall": 1.0,
+      "f1": 0.625
+    },
+    "click_offset_px_median": 40.24175689316157,
+    "click_offset_without_rollback_px_median": 58.2887511921074,
+    "median_palm_size": 0.2749353830146221
+  },
+  "pinch_far": {
+    "new": {
+      "cues": 10,
+      "detected": 4,
+      "extra_clicks": 10,
+      "precision": 0.2857142857142857,
+      "recall": 0.4,
+      "f1": 0.3333333333333333
+    },
+    "new_as_recorded": {
+      "cues": 10,
+      "detected": 4,
+      "extra_clicks": 10,
+      "precision": 0.2857142857142857,
+      "recall": 0.4,
+      "f1": 0.3333333333333333
+    },
+    "legacy_replay": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 16,
+      "precision": 0.38461538461538464,
+      "recall": 1.0,
+      "f1": 0.5555555555555556
+    },
+    "click_offset_px_median": 189.12552926594657,
+    "click_offset_without_rollback_px_median": 214.81398504542057,
+    "median_palm_size": 0.14642388864886585
+  },
+  "hold": {
+    "new": {
+      "cues": 5,
+      "detected": 3,
+      "extra_clicks": 4,
+      "precision": 0.42857142857142855,
+      "recall": 0.6,
+      "f1": 0.5
+    },
+    "new_as_recorded": {
+      "cues": 5,
+      "detected": 3,
+      "extra_clicks": 4,
+      "precision": 0.42857142857142855,
+      "recall": 0.6,
+      "f1": 0.5
+    },
+    "legacy_replay": {
+      "cues": 5,
+      "detected": 5,
+      "extra_clicks": 28,
+      "precision": 0.15151515151515152,
+      "recall": 1.0,
+      "f1": 0.2631578947368421
+    },
+    "median_palm_size": 0.24111157133400582
+  },
+  "presence": {
+    "detection_rate": 1.0,
+    "dropout_rate": 0.0,
+    "new_switches_per_min": 0.0,
+    "legacy_replay_switches_per_min": 0.0
+  },
+  "reading": {
+    "face_tracked_fraction": 1.0,
+    "blinks_detected": 6,
+    "blink_rate_per_min": 5.998030326814448,
+    "blink_duration_median_s": 0.2560619500145549,
+    "new_false_clicks_per_min": 0.0,
+    "new_as_recorded_false_clicks_per_min": 0.0,
+    "legacy_replay_false_clicks_per_min": 0.0
+  },
+  "blink": {
+    "face_tracked_fraction": 1.0,
+    "blinks_detected": 11,
+    "blink_rate_per_min": 15.713264015417456,
+    "blink_duration_median_s": 1.984648699988611,
+    "new": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 1,
+      "precision": 0.9090909090909091,
+      "recall": 1.0,
+      "f1": 0.9523809523809523
+    },
+    "new_as_recorded": {
+      "cues": 10,
+      "detected": 0,
+      "extra_clicks": 0,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "legacy_replay_note": "legacy needs a double blink, so single deliberate blinks are not a fair comparison; see 'reading' for its false-click rate"
+  },
+  "gaze": {
+    "calibration": {
+      "ok": true,
+      "samples": 259,
+      "mean_error_px": 268.8049920827436,
+      "max_error_px": 693.635002039333
+    },
+    "validation_points": [
+      {
+        "target": [
+          1692.1924606750085,
+          1400.489389221665
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          1995.78235153431,
+          553.7610593881457
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          1037.1352303810304,
+          1370.67734119929
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          442.6148540041986,
+          1304.7478071622854
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          2038.8919683641252,
+          859.5980405830882
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          1042.913372467736,
+          620.8162712469745
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          945.8170887107151,
+          830.7961454121346
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          1449.1692900592338,
+          967.4066636138604
+        ],
+        "n": 0,
+        "error_px": null
+      },
+      {
+        "target": [
+          2438.9285714037355,
+          1268.7540182093287
+        ],
+        "n": 0,
+        "error_px": null
+      }
+    ],
+    "mean_error_px": null,
+    "median_error_px": null,
+    "mean_error_pct_of_width": null
+  }
+}

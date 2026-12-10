@@ -1,0 +1,87 @@
+{
+  "machine": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.9",
+    "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "mediapipe": "0.10.14",
+    "opencv": "5.1.0",
+    "cpu_count": 8
+  },
+  "images": [
+    "business-person.png",
+    "pointing_up.jpg",
+    "thumbs_up.jpg",
+    "victory.jpg",
+    "woman_hands.jpg"
+  ],
+  "cursor": {
+    "pyautogui_default": {
+      "median_ms": 100.74740000709426,
+      "mean_ms": 101.07958666728034,
+      "p95_ms": 103.10087499237852,
+      "max_fps": 9.925814462006798,
+      "n": 30
+    },
+    "pyautogui_pause0": {
+      "median_ms": 0.01850002445280552,
+      "mean_ms": 0.02248499999404885,
+      "p95_ms": 0.028799986466765404,
+      "max_fps": 54053.982606944635,
+      "n": 2000
+    },
+    "win32_setcursorpos": {
+      "median_ms": 0.0045000051613897085,
+      "mean_ms": 0.0058867000916507095,
+      "p95_ms": 0.01020999043248593,
+      "max_fps": 222221.96733907217,
+      "n": 2000
+    }
+  },
+  "camera": {
+    "fps": 30.25
+  },
+  "new": {
+    "hand_mode_complexity0": {
+      "median_ms": 8.023100002901629,
+      "mean_ms": 8.944715428099569,
+      "p95_ms": 13.027979980688537,
+      "max_fps": 124.64010166124574,
+      "n": 175
+    },
+    "hand_mode_complexity1": {
+      "median_ms": 16.573799977777526,
+      "mean_ms": 17.56356685671822,
+      "p95_ms": 22.51997000130359,
+      "max_fps": 60.33619334979422,
+      "n": 175
+    },
+    "gaze_mode_complexity0": {
+      "median_ms": 11.730800004443154,
+      "mean_ms": 12.343437144133661,
+      "p95_ms": 14.773889994830823,
+      "max_fps": 85.24567801183554,
+      "n": 175
+    },
+    "gaze_mode_complexity1": {
+      "median_ms": 20.185700006550178,
+      "mean_ms": 20.49698571308649,
+      "p95_ms": 22.114150007837452,
+      "max_fps": 49.540020889813285,
+      "n": 175
+    },
+    "hand_mode_complexity0_preview": {
+      "median_ms": 7.935400004498661,
+      "mean_ms": 8.736323999473825,
+      "p95_ms": 12.145780009450387,
+      "max_fps": 126.01759198441032,
+      "n": 175
+    }
+  },
+  "legacy": {
+    "median_ms": 77.68719998421147,
+    "mean_ms": 79.06324800026293,
+    "p95_ms": 89.61132999393158,
+    "max_fps": 12.872133378513217,
+    "n": 75
+  }
+}

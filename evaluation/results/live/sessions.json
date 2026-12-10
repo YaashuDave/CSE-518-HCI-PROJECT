@@ -1,0 +1,55 @@
+{
+  "note": "Valid tasks are taken from the session where the protocol was followed; see 'why'.",
+  "tasks": {
+    "steady": {
+      "session": "20261123_213825",
+      "why": "only session with this task"
+    },
+    "sweep": {
+      "session": "20261123_213825",
+      "why": "only session with this task"
+    },
+    "presence": {
+      "session": "20261123_213825",
+      "why": "only session with this task"
+    },
+    "reading": {
+      "session": "20261123_213825",
+      "why": "only session with this task"
+    },
+    "blink": {
+      "session": "20261123_213825",
+      "why": "only session with this task"
+    },
+    "pinch": {
+      "session": "20261123_220636",
+      "why": "sessions 1-2: hand rested closed and opened at the cue (reverse technique); session 3 followed the protocol"
+    },
+    "hold": {
+      "session": "20261123_220016",
+      "why": "session 1: hand stayed closed throughout; session 2 alternated open/closed as instructed"
+    },
+    "handoff": {
+      "session": "20261123_220016",
+      "why": "only session with this task"
+    },
+    "pinch_far": {
+      "session": "20261123_221144",
+      "why": "earlier sessions: hand never fully opened between cues; this session followed the protocol"
+    }
+  },
+  "gaze": {
+    "source": "session 20261123_221144, final model measured live on 9 held-out validation points",
+    "mean_error_px": 377.0347094728773,
+    "median_error_px": 437.27194377192814,
+    "mean_error_pct_of_width": 13.09148296780824,
+    "live_error_previous_model_px": 677.1803041459818,
+    "offline_refit_estimate_px": 340.05,
+    "calibration": {
+      "ok": true,
+      "samples": 273,
+      "mean_error_px": 199.63009913195347,
+      "max_error_px": 277.55528921637705
+    }
+  }
+}

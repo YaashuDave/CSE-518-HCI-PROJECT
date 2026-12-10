@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+evaluation/data/logs/
+*.dat
+*.dat.bz2
+report/*.zip
+report/*.aux
+report/*.log
+report/*.bbl
+report/*.blg
+report/*.out
+~$*

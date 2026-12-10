@@ -1,0 +1,182 @@
+{
+  "frames": 8121,
+  "fps_median": 31.10086165299137,
+  "pinch": {
+    "new": {
+      "cues": 15,
+      "detected": 11,
+      "extra_clicks": 5,
+      "precision": 0.6875,
+      "recall": 0.7333333333333333,
+      "f1": 0.7096774193548386
+    },
+    "new_as_recorded": {
+      "cues": 15,
+      "detected": 3,
+      "extra_clicks": 2,
+      "precision": 0.6,
+      "recall": 0.2,
+      "f1": 0.3
+    },
+    "legacy_replay": {
+      "cues": 15,
+      "detected": 14,
+      "extra_clicks": 22,
+      "precision": 0.3888888888888889,
+      "recall": 0.9333333333333333,
+      "f1": 0.5490196078431373
+    },
+    "click_offset_px_median": 53.39883704829586,
+    "click_offset_without_rollback_px_median": 254.71461511089544,
+    "median_palm_size": 0.24612929624474353
+  },
+  "pinch_far": {
+    "new": {
+      "cues": 10,
+      "detected": 7,
+      "extra_clicks": 7,
+      "precision": 0.5,
+      "recall": 0.7,
+      "f1": 0.5833333333333334
+    },
+    "new_as_recorded": {
+      "cues": 10,
+      "detected": 6,
+      "extra_clicks": 4,
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6
+    },
+    "legacy_replay": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 20,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "click_offset_px_median": 97.72495169738932,
+    "click_offset_without_rollback_px_median": 245.56420882942433,
+    "median_palm_size": 0.15302204040932288
+  },
+  "hold": {
+    "new": {
+      "cues": 5,
+      "detected": 2,
+      "extra_clicks": 2,
+      "precision": 0.5,
+      "recall": 0.4,
+      "f1": 0.4444444444444445
+    },
+    "new_as_recorded": {
+      "cues": 5,
+      "detected": 1,
+      "extra_clicks": 1,
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1": 0.28571428571428575
+    },
+    "legacy_replay": {
+      "cues": 5,
+      "detected": 3,
+      "extra_clicks": 14,
+      "precision": 0.17647058823529413,
+      "recall": 0.6,
+      "f1": 0.2727272727272727
+    },
+    "median_palm_size": 0.26926415035253304
+  },
+  "handoff": {
+    "cues": 8,
+    "switches_completed": 8,
+    "switch_latency_median_s": 1.3425418499828083,
+    "extra_switches_new": 0,
+    "legacy_replay_switches": 8,
+    "extra_switches_legacy": 0
+  },
+  "gaze": {
+    "calibration": {
+      "ok": true,
+      "samples": 270,
+      "mean_error_px": 65.33770890440884,
+      "max_error_px": 203.03003023359506
+    },
+    "validation_points": [
+      {
+        "target": [
+          1692.1924606750085,
+          1400.489389221665
+        ],
+        "n": 58,
+        "error_px": 984.916568698983
+      },
+      {
+        "target": [
+          1995.78235153431,
+          553.7610593881457
+        ],
+        "n": 73,
+        "error_px": 805.9906356726623
+      },
+      {
+        "target": [
+          1037.1352303810304,
+          1370.67734119929
+        ],
+        "n": 74,
+        "error_px": 654.6901529781745
+      },
+      {
+        "target": [
+          442.6148540041986,
+          1304.7478071622854
+        ],
+        "n": 74,
+        "error_px": 649.0008363121443
+      },
+      {
+        "target": [
+          2038.8919683641252,
+          859.5980405830882
+        ],
+        "n": 73,
+        "error_px": 832.6716715803286
+      },
+      {
+        "target": [
+          1042.913372467736,
+          620.8162712469745
+        ],
+        "n": 73,
+        "error_px": 1268.438203588328
+      },
+      {
+        "target": [
+          945.8170887107151,
+          830.7961454121346
+        ],
+        "n": 73,
+        "error_px": 1096.0961201874384
+      },
+      {
+        "target": [
+          1449.1692900592338,
+          967.4066636138604
+        ],
+        "n": 73,
+        "error_px": 962.2719878279185
+      },
+      {
+        "target": [
+          2438.9285714037355,
+          1268.7540182093287
+        ],
+        "n": 73,
+        "error_px": 581.5906321788401
+      }
+    ],
+    "mean_error_px": 870.6296454472019,
+    "median_error_px": 832.6716715803286,
+    "mean_error_pct_of_width": 30.23019602247229
+  }
+}

@@ -1,0 +1,501 @@
+%% CSE 518 Human-Computer Interaction, Stony Brook University
+%% Research report: A Hybrid Gaze-and-Gesture Touchless Interface
+%% Compiles on Overleaf with pdfLaTeX (acmart is part of TeX Live).
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{multirow}
+
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\newcommand{\oneeuro}{1\texteuro{}}
+
+\begin{document}
+
+\title{A Hybrid Gaze-and-Gesture Touchless Interface:\\Design and Usability Improvements}
+
+\author{Yaashu Dave}
+\affiliation{%
+  \institution{Stony Brook University}
+  \department{CSE 518: Human--Computer Interaction}
+  \city{Stony Brook}
+  \state{New York}
+  \country{USA}}
+
+\begin{abstract}
+Touchless input lets people operate a computer with their hands and eyes through an ordinary webcam,
+which matters for accessibility, sterile environments and shared public screens. Commodity tracking is
+now good enough; the remaining barrier is \emph{control}: cursors shake or lag, natural blinks and hand
+motions trigger clicks nobody intended (the Midas-touch problem), closing a pinch drags the cursor off
+its target (the Heisenberg effect), and users cannot tell which input is in charge. We present a
+webcam-only prototype that combines MediaPipe hand tracking with iris-based gaze and addresses each
+of these problems with an interaction technique: adaptive \oneeuro{} smoothing, a palm-normalised
+pinch whose click is rolled back to the moment the pinch began, a calibrated gaze mode with a fixation
+stabiliser and deliberate-blink selection, temporally debounced hand--gaze arbitration, and a feedback
+ring at the cursor. We evaluate at three levels: (1)~measured system performance, (2)~simulation
+ablations that run the real interaction code, and (3)~live webcam sessions in which the logic of our
+first prototype is replayed on exactly the same recordings. The redesigned pipeline runs at the camera's
+30~fps instead of 6~fps; in live sessions pinch-click F1 rose from 0.59 to 0.87 (0.59 to 1.00 at 1~m),
+accidental clicks while holding a pinch fell from 14 to 0, and click rollback reduced the median
+click error from 266 to 44~px. Testing the system on ourselves also exposed failures that simulation
+missed, such as a resting hand that looks like a pinch and a weak vertical gaze signal. We report these
+design iterations and release a study kit (ISO~9241-411 pointing task, SUS, NASA-TLX) for a
+multi-participant evaluation.
+\end{abstract}
+
+\keywords{touchless interaction, hand tracking, gaze interaction, Midas touch, webcam, multimodal input}
+
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=0.325\textwidth]{figures/demo_pinch.jpg}\hfill
+  \includegraphics[width=0.325\textwidth]{figures/demo_scroll.jpg}\hfill
+  \includegraphics[width=0.325\textwidth]{figures/demo_gaze.jpg}
+  \caption{The prototype controlling a web browser with no physical contact (screenshots of the running
+  system; the red circle marks the cursor). Left: a thumb--index pinch on a link (panel: \textsc{hand}
+  $\cdot$ pinch). Middle: a V-sign scrolls the article (\textsc{hand} $\cdot$ scroll). Right: with the
+  hand lowered, gaze steers the amber cursor ring (\textsc{gaze}).}
+  \Description{Three browser screenshots of a Wikipedia article. In each, a small control panel at the
+  bottom right shows the camera view and the active mode, and a red circle marks the cursor ring.}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+%% ---------------------------------------------------------------------------
+\section{Introduction}
+
+Most computer input assumes physical contact with a mouse, keyboard or touchscreen. For many people
+and situations that assumption fails. Around 1.3 billion people live with a significant disability
+\cite{who2023disability}, and for some of them a mouse is slow, tiring or impossible to use. Surgeons
+and laboratory staff cannot touch a keyboard during a sterile procedure without help from an assistant
+\cite{ohara2014touchless}. Public kiosks and shared displays are touched by everyone. Dedicated eye
+trackers and depth cameras exist, but they are expensive, whereas almost every laptop already has a
+webcam \cite{betke2002cameramouse}.
+
+Modern vision models such as MediaPipe \cite{lugaresi2019mediapipe} track 21 hand landmarks
+\cite{zhang2020mediapipehands} and the irises \cite{ablavatski2020iris} in real time on a laptop CPU.
+Tracking is therefore no longer the main obstacle. The obstacle is \emph{control}: whether a person can
+trust that the cursor goes where they intend and that a click happens only when they mean it. Our own
+first prototype, a typical tutorial-style design, illustrated four failures that this report addresses:
+\begin{enumerate}
+  \item \textbf{Jitter vs.\ lag.} Fixed smoothing either leaves the cursor shaking or makes it trail the hand.
+  \item \textbf{Midas touch} \cite{jacob1990midas}. Natural blinks, hand motions and resting poses trigger
+        clicks nobody intended.
+  \item \textbf{Heisenberg effect} \cite{bowman2001pinch}. The act of selecting, here closing a pinch,
+        moves the hand and therefore the cursor, so the click lands off target.
+  \item \textbf{Invisible state.} Users cannot tell whether hand or gaze is in control, or when a click
+        is about to fire.
+\end{enumerate}
+
+\paragraph{Contributions.}
+(1)~A webcam-only hybrid hand-and-gaze interface in which each failure above is addressed by a specific,
+documented interaction technique, most notably \emph{onset-based click rollback} with a palm-normalised
+pinch, and temporally debounced hand--gaze arbitration with feedforward at the cursor.
+(2)~A three-level evaluation (measured performance, simulation ablations of every design decision, and
+live webcam sessions with our first prototype's logic replayed on identical recordings).
+(3)~An account of design iterations driven by testing the system on ourselves, including failures that
+only appeared with real data, and an open study kit for a multi-participant evaluation.
+
+%% ---------------------------------------------------------------------------
+\section{Related Work}
+
+\paragraph{Freehand and vision-based pointing.}
+Camera Mouse \cite{betke2002cameramouse} showed that a webcam tracking a body feature can give people
+with severe motor impairments access to a computer. Vogel and Balakrishnan \cite{vogel2005distant}
+studied freehand pointing and clicking on large displays and identified the difficulty of performing a
+selection gesture without displacing the pointer. Bowman et al.\ \cite{bowman2001pinch} named this the
+Heisenberg effect of spatial interaction. Our click rollback targets this effect directly, in software,
+for a single webcam.
+
+\paragraph{Filtering noisy input.}
+The \oneeuro{} filter \cite{casiez2012oneeuro} adapts its cut-off frequency to signal speed, trading
+jitter at rest against lag during movement; its authors recommend tuning its two parameters
+empirically, which we do on both simulated and recorded data.
+
+\paragraph{Gaze interaction.}
+Jacob \cite{jacob1990midas} described the Midas-touch problem: the eyes are always ``on'', so looking must
+not mean selecting. Dwell time \cite{majaranta2002eyetyping} and deliberate blinks are common remedies.
+MAGIC pointing \cite{zhai1999magic} combines gaze for coarse positioning with manual input for precision,
+a division of labour our hybrid mode shares. Webcam gaze estimation such as WebGazer
+\cite{papoutsaki2016webgazer} maps eye features to screen positions with a regression learned during
+calibration. We use MediaPipe's iris landmarks \cite{ablavatski2020iris,kartynnik2019facemesh}, the eye
+aspect ratio \cite{soukupova2016ear} for blinks, and a dispersion-based fixation filter in the spirit of
+I-DT \cite{salvucci2000fixations}.
+
+\paragraph{Evaluation.}
+For pointing we follow ISO~9241-411 and the effective-throughput method of Soukoreff and MacKenzie
+\cite{soukoreff2004fitts}; for subjective measures, the System Usability Scale \cite{brooke1996sus,bangor2009sus}
+and NASA-TLX \cite{hart1988tlx}.
+
+%% ---------------------------------------------------------------------------
+\section{System Design}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!35, rounded corners=1pt, align=center, minimum height=11mm,
+              text width=27mm, font=\footnotesize, inner sep=2pt},
+  arr/.style={-{Latex[length=2mm]}, black!55, thick}]
+  \node[box] (cam) {\textbf{Webcam}\\640$\times$480, 30\,fps\\(capture thread keeps\\only the newest frame)};
+  \node[box, right=5mm of cam] (trk) {\textbf{Tracking}\\MediaPipe Hands (21 pts)\\Face Mesh + iris\\(only when needed)};
+  \node[box, right=5mm of trk] (int) {\textbf{Interaction layer}\\smoothing, pinch, scroll,\\gaze calibration,\\blink / dwell};
+  \node[box, right=5mm of int] (arb) {\textbf{Arbitration}\\hand or gaze?\\debounced presence,\\cursor hand-off};
+  \node[box, right=5mm of arb] (out) {\textbf{Output}\\Win32 cursor and clicks\\+ feedback ring\\+ control panel};
+  \draw[arr] (cam) -- (trk); \draw[arr] (trk) -- (int); \draw[arr] (int) -- (arb); \draw[arr] (arb) -- (out);
+\end{tikzpicture}
+\caption{Per-frame pipeline. The interaction layer and the arbitration contain no camera or operating-system
+code, so the same code is unit-tested, driven by the simulation studies and replayed on live recordings.}
+\Description{A left-to-right flow of five boxes: Webcam, Tracking, Interaction layer, Arbitration, Output.}
+\label{fig:pipeline}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} shows the pipeline. Each technique below is tied to one of the four problems
+from the introduction; Table~\ref{tab:params} lists the parameters.
+
+\subsection{Hand pointing and smoothing (jitter vs.\ lag)}
+The cursor follows the \emph{palm centre}, the mean of the wrist and four knuckle landmarks, which is far
+steadier than a fingertip and does not move when the fingers pinch. A central \emph{interaction box}
+(22--78\,\% of the frame width, 18--68\,\% of its height) maps onto the whole screen, so every screen edge
+is reachable without the hand leaving the camera view. The palm position is smoothed by a \oneeuro{}
+filter \cite{casiez2012oneeuro}. Its parameters were first chosen by sweeping a simulated jitter/lag
+trade-off and then re-tuned on a real recording, where hand tremor proved stronger than simulated
+(Section~\ref{sec:iterations}).
+
+\subsection{Pinch selection (Heisenberg effect, Midas touch)}
+A click is a thumb--index pinch. Its strength is the thumb-tip to index-tip distance divided by the
+palm size (aspect-corrected), so the same threshold works whether the user sits close to the camera or
+1~m away. Separate on/off thresholds (0.28 / 0.42) give hysteresis and a two-frame debounce rejects
+single-frame glitches. The click fires on \emph{release}, once per pinch; moving while pinched beyond
+10\,\% of the screen starts a drag instead.
+
+\paragraph{Onset-based click rollback.} Closing a pinch moves the palm, so a click issued at the current
+cursor position lands off target. The controller keeps a short history of cursor positions and pinch
+apertures and issues the click at the cursor position from the moment the fingers \emph{started}
+closing: the frame with the widest aperture within the previous 0.3~s.
+
+\paragraph{Rest is not a click.} Live testing showed that a relaxed hand often rests with the thumb
+against the index finger. A pinch held still for more than 2.5~s is therefore treated as a resting hand:
+no click is issued and the cursor follows the hand again. A thumb--middle pinch held for 0.35~s
+right-clicks, a V-sign (index and middle finger extended) scrolls by rate control, and no gesture is
+accepted during the first 0.5~s after a hand appears.
+
+\subsection{Gaze mode (Midas touch for the eyes)}
+When the hand is lowered, gaze takes over. MediaPipe Face Mesh with iris refinement provides iris
+centres and eye corners. The gaze feature is the iris position along and across each eye's
+corner-to-corner axis, normalised by eye width and averaged over both eyes. A nine-point calibration with
+a shrinking target fits a ridge regression from these two features to screen coordinates.
+
+\paragraph{Fixation stabiliser.} Webcam iris estimates are noisy, especially vertically
+(Figure~\ref{fig:gaze}). Instead of following every sample, the stabiliser removes spikes with a
+five-frame median, holds the cursor at the mean of the current fixation while samples stay inside an
+ellipse (5\,\% of screen width horizontally, 30\,\% of screen height vertically), and jumps to a new
+location after three consecutive samples outside it (a saccade), in the spirit of I-DT
+\cite{salvucci2000fixations}.
+
+\paragraph{Deliberate blink.} Blinks are detected with the eye aspect ratio (EAR)
+\cite{soukupova2016ear} relative to a personal baseline: the 80th percentile of the last five seconds of
+plausible samples. Natural blinks (about 0.1--0.3~s) are ignored; an eye closure of 0.45--3~s clicks at the
+cursor position from just before the lids started to close. A watchdog re-opens the detector after 4~s,
+so tracking glitches cannot leave it stuck. Dwell selection (0.9~s) is available as an alternative.
+
+\subsection{Arbitration and feedback (invisible state)}
+Each input has a debounced presence signal. The hand takes control after 0.25~s of presence (gaps under
+0.15~s are tolerated) and hands control back to gaze 0.6~s after it disappears, so a flicker of the hand
+detector never makes the cursor jump to the gaze position. On every switch the cursor blends between the
+two sources over 0.18~s. A ring drawn around the cursor shows the active input (teal for hand, amber for
+gaze), fills like a progress arc while a pinch closes, a dwell elapses or a deliberate blink is held, and
+flashes when a click fires (Figure~\ref{fig:ring}). A small control panel shows the camera view with
+tracked landmarks, the mode, frame rate and latency.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/cursor_feedback.png}
+  \caption{Feedback ring as rendered by the running system: hand mode, pinch closing (feedforward arc),
+  click confirmed, gaze mode, and a deliberate blink being held.}
+  \Description{Five cursor icons surrounded by rings: teal ring, teal ring with a partial arc, green ring
+  with a filled dot, amber ring, and amber ring with a partial arc.}
+  \label{fig:ring}
+\end{figure}
+
+\subsection{Implementation}
+The prototype is written in Python~3.11 with MediaPipe~0.10 and OpenCV. A capture thread always hands the
+newest frame to the processing thread, so latency cannot accumulate. Face Mesh runs only when gaze can be
+active. The operating-system cursor is driven through the Win32 \texttt{SetCursorPos}/\texttt{SendInput}
+API, with PyAutoGUI as a fallback on other platforms. The interaction logic has no camera or OS
+dependency and is covered by 51 automated tests.
+
+\begin{table}[t]
+\caption{Main parameters of the final design.}
+\label{tab:params}
+\footnotesize
+\begin{tabular}{@{}lp{0.58\columnwidth}@{}}
+\toprule
+Component & Setting \\
+\midrule
+\oneeuro{} filter (hand) & min.\ cut-off 0.4~Hz, $\beta = 3$ (normalised units) \\
+Pinch & on 0.28 / off 0.42 of palm size, 2-frame debounce \\
+Click rollback & widest aperture in the last 0.3~s \\
+Rest / drag / right-click & still pinch $>$2.5~s = rest; drag $>$10\,\% screen; hold 0.35~s \\
+Gaze calibration & 9 points; ridge regression, iris features only \\
+Fixation stabiliser & ellipse 0.05 $\times$ 0.30 of screen; 3-frame saccade \\
+Blink click & closed $<$0.62$\times$ baseline EAR; 0.45--3~s \\
+Arbitration & hand acquire 0.25~s, release 0.6~s; hand-off 0.18~s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ---------------------------------------------------------------------------
+\section{Evaluation Method}
+
+We evaluate at three levels, each answering a different question.
+
+\paragraph{Level 1: system performance.} Is the system fast enough for closed-loop pointing? We timed
+the per-frame processing of both pipelines on identical frames (public MediaPipe and OpenCV sample images
+containing a face and a hand, letter-boxed to the camera resolution), the cost of each cursor API call,
+and the webcam frame rate, on a Windows~11 laptop (Intel CPU, 8 logical cores).
+
+\paragraph{Level 2: simulation ablations.} Does each design decision help, and why? Five studies drive
+the real interaction code, and a faithful re-implementation of the first prototype's logic, with synthetic
+hand landmarks whose noise, size (distance to the camera), detection dropouts and blink statistics are
+controlled and swept. Reaching movements follow a minimum-jerk profile \cite{flash1985minjerk}. These are
+model predictions under stated assumptions, used to isolate one decision at a time.
+
+\paragraph{Level 3: live single-user validation.} Do the improvements hold on real webcam data? A guided
+eight-minute session records every frame's hand landmarks, eye openness and iris features while the
+participant follows on-screen cues: hold still, sweep, pinch on cue at normal distance and at about 1~m,
+pinch-and-hold, switch between hand and gaze on cue, read with normal blinking, perform deliberate blinks,
+and look at calibration and validation dots. Because the raw landmarks are recorded, the first prototype's
+logic and the current code are \emph{replayed on exactly the same recording}, which gives a paired
+comparison on real input. The participant was the author, testing the system as a user; four sessions
+were recorded, and each task is taken from a session in which the protocol was followed.
+
+\paragraph{Planned user study.} A within-subjects study (mouse, hand, gaze and hybrid; order
+counterbalanced with a balanced Latin square) is fully implemented: an ISO~9241-411 multi-directional
+pointing task (13 targets, two amplitudes $\times$ two widths, IDs 2.5--4.3~bits), SUS, raw NASA-TLX and
+six seven-point items on ease, accuracy, responsiveness, control, mode clarity and comfort, analysed with
+Friedman and Holm-corrected Wilcoxon tests.
+
+%% ---------------------------------------------------------------------------
+\section{Results}
+
+\subsection{System performance}
+Table~\ref{tab:perf} summarises the measurements. The first prototype spent 77.7~ms per frame on
+processing (dlib face landmarks and MediaPipe Hands at 1280$\times$720) plus 100.7~ms in every cursor call,
+because PyAutoGUI sleeps 0.1~s after each call by default. Its loop was therefore limited to about
+5.6~fps. The redesigned pipeline needs 8.0~ms per frame in hand mode and 11.7~ms in gaze mode (95th
+percentile 13.0 and 14.8~ms), and a Win32 cursor call takes 4.5~\textmu{}s. The system is now limited by
+the 30~fps camera, with a capture-to-cursor latency of about 25~ms during live sessions.
+
+\begin{table}[t]
+\caption{Measured per-frame cost (median) on the same frames and machine.}
+\label{tab:perf}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pipeline & Processing & Cursor call & Rate \\
+\midrule
+First prototype (dlib + Hands, 1280$\times$720) & 77.7 ms & 100.7 ms & 5.6 fps \\
+Current, hand mode (Hands lite, 640$\times$480) & 8.0 ms & 4.5 \textmu{}s & 30 fps$^{*}$ \\
+Current, gaze mode (+ Face Mesh with iris) & 11.7 ms & 4.5 \textmu{}s & 30 fps$^{*}$ \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize $^{*}$Camera-bound; processing alone would allow 125 / 85 fps.}
+\end{tabular}
+\end{table}
+
+\subsection{Simulation ablations}
+Figure~\ref{fig:sim} shows the four main studies.
+\emph{S1 (smoothing):} on identical 30~Hz input, the first prototype's fixed exponential smoothing
+($\alpha=0.2$) had 1.64~px rest jitter and 108.8~px tracking error during reaches; the chosen \oneeuro{}
+filter had 0.94~px and 55.7~px, better on both axes of the trade-off.
+\emph{S2 (selection):} a closed-loop simulated user selected 16~px targets successfully in 13\,\% of trials
+with the first prototype and in 100\,\% with the current system. Removing only the click rollback lowered
+success on 16~px targets to 69\,\% and, at the largest simulated palm drift, to 58\,\% on 24~px targets.
+\emph{S3 (pinch vs.\ distance):} the first prototype's absolute threshold reached an F1 of only 0.38 when the
+hand was small in the image (far from the camera); the palm-normalised pinch reached 1.00 at every distance.
+\emph{S4 (arbitration):} with 5\,\% hand-detection dropouts, per-frame switching caused 7 unintended
+hand-to-gaze switches per minute (33 at 20\,\%); the debounced arbitration caused none.
+\emph{S5 (blinks):} with natural blinking at about 18 per minute, the first prototype's double-blink rule
+produced 1.10 false clicks per minute and recognised 51\,\% of intended commands, against 0.40 and 95\,\%
+for the long-blink rule.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.245\textwidth]{figures/s1_filters.png}\hfill
+  \includegraphics[width=0.245\textwidth]{figures/s2_selection.png}\hfill
+  \includegraphics[width=0.245\textwidth]{figures/s3_pinch.png}\hfill
+  \includegraphics[width=0.245\textwidth]{figures/s4_modes.png}
+  \caption{Simulation ablations running the real interaction code (orange: first-prototype logic; blue:
+  current system). S1: jitter vs.\ lag of fixed smoothing and of the \oneeuro{} parameter sweep. S2:
+  successful pinch selections by target size, including the current system without rollback (green).
+  S3: pinch-detection F1 by hand size in the image. S4: unintended mode switches by detection-dropout rate.}
+  \Description{Four line and scatter charts comparing the first prototype and the current system.}
+  \label{fig:sim}
+\end{figure*}
+
+\subsection{Live single-user validation}
+Table~\ref{tab:live} compares the first prototype's logic and the current system replayed on the same
+recordings. The system ran at a median of 31~fps.
+
+\begin{table}[t]
+\caption{Live webcam sessions (one participant). Both pipelines replayed on identical recordings.}
+\label{tab:live}
+\footnotesize
+\begin{tabular}{@{}p{0.47\columnwidth}rr@{}}
+\toprule
+Measure & First prototype & Current \\
+\midrule
+Pinch clicks, normal distance (F1; 15 cues) & 0.59 & \textbf{0.87} \\
+\quad detected / extra clicks & 15 / 21 & 13 / 2 \\
+Pinch clicks at about 1 m (F1; 10 cues) & 0.59 & \textbf{1.00} \\
+Extra clicks during 5 pinch-holds of 3 s & 14 & \textbf{0} \\
+Median click error (px)$^{a}$ & 88 & \textbf{44} \\
+Lag while sweeping the hand (ms) & 97 & $<$33$^{b}$ \\
+Tracking error while sweeping (px) & 146 & \textbf{51} \\
+Jitter at rest, high-pass (px; raw 7.8) & 5.0 & 5.2 \\
+Intended hand/gaze switches (of 8) & -- & 8, median 1.3 s \\
+Unintended switches during switching task & 0 & 0 \\
+False blink clicks while reading (/min) & 0 & 0 \\
+Deliberate blinks recognised (of 10) & --$^{c}$ & \textbf{10} (1 extra) \\
+Gaze error on 9 validation points (px) & -- & 377 \\
+\bottomrule
+\multicolumn{3}{@{}p{\columnwidth}@{}}{\scriptsize Screen 2880$\times$1800 px.
+$^{a}$Distance between the click and the cursor's rest position before the cue.
+$^{b}$Below one camera frame. $^{c}$The first prototype required a double blink.}
+\end{tabular}
+\end{table}
+
+\paragraph{Pinch.} Figure~\ref{fig:pinch} shows the recorded aperture during the cued pinch task. The
+first prototype's logic fired 36 clicks for 15 pinches, mainly because a pinch held longer than 0.6~s
+clicks again every 0.6~s; the current system fired 15 (13 correct, 2 extra). At about 1~m from the camera the current system detected all 10
+pinches without an extra click.
+
+\paragraph{Click rollback.} With the current system on the same recording, switching rollback off moved the
+median click 266~px away from the point the cursor rested at before the pinch; with rollback it was 44~px
+(201 vs.\ 49~px at 1~m). Compared with the first prototype on the same recording, the median click error
+halved, from 88 to 44~px.
+
+\paragraph{Smoothing.} On the recorded hand, the re-tuned \oneeuro{} filter matched the first prototype's
+fixed filter at rest (5.2 vs.\ 5.0~px of high-frequency jitter) while removing its 97~ms lag and reducing
+the tracking error during sweeps from 146 to 51~px.
+
+\paragraph{Gaze.} With the final calibration model the gaze cursor missed nine held-out validation dots by
+377~px on average (13\,\% of screen width; roughly 4\textdegree{}, assuming a 30~cm wide display viewed
+from about 55~cm), down from 871~px with the initial 28-term model and 677~px with an intermediate one. Figure~\ref{fig:gaze} explains much of the remaining error: horizontal iris
+position steps cleanly with each new dot (correlation of fixation means with target $x$: $r=0.98$), but
+vertical position barely changes ($r=0.74$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/live_pinch.pdf}
+  \caption{Live recording of the cued pinch task (normal distance). Shaded bands are the pinch cues; the
+  line is the thumb--index distance divided by palm size; dashed and dotted lines are the release and
+  pinch thresholds. Markers show clicks issued by the first prototype's logic (36) and by the current
+  system (15) when replayed on this recording.}
+  \Description{A time series that drops to near zero during each of fifteen shaded cue bands. Orange
+  markers above it are frequent and irregular; blue markers occur about once per cue.}
+  \label{fig:pinch}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/live_gaze.pdf}
+  \caption{Iris position while the participant looked at nine validation dots. Horizontal position (top)
+  follows the targets; vertical position (bottom) changes little because the eyelid covers part of the iris
+  when looking down.}
+  \Description{Two stacked time series. The top one shows clear steps at each new target; the bottom one is
+  nearly flat with small changes.}
+  \label{fig:gaze}
+\end{figure}
+
+\subsection{Design iterations from self-testing}
+\label{sec:iterations}
+Testing the system as a user surfaced problems that the simulations, built on our own assumptions, could
+not reveal. Table~\ref{tab:iterations} lists each finding, the change it caused and the measured effect,
+evaluated by replaying the recordings through the code before and after the change.
+
+\begin{table*}[t]
+\caption{Problems found by testing on real webcam data, the design change made, and its measured effect
+(replayed on the same recordings).}
+\label{tab:iterations}
+\footnotesize
+\begin{tabular}{@{}p{0.33\textwidth}p{0.33\textwidth}p{0.27\textwidth}@{}}
+\toprule
+Finding & Design change & Effect \\
+\midrule
+Face-tracking glitches (EAR $>$1) drove an averaging blink baseline up until open eyes counted as closed &
+Robust percentile baseline that ignores implausible values; watchdog &
+Deliberate blinks recognised: 0/10 $\rightarrow$ 10/10 \\
+A relaxed hand rests with the thumb on the index finger and looked like a held pinch, freezing the cursor &
+A still pinch longer than the cancel time counts as rest; fist ``clutch'' only in relative mapping &
+Cursor no longer freezes at rest \\
+Deliberate pinches lasted 1.0--2.6~s, longer than the first cancel time (1.2~s) &
+Cancel time raised to 2.5~s &
+Pinch F1 (normal distance): 0.48 $\rightarrow$ 0.87 \\
+Real hand tremor was stronger than the simulated noise &
+\oneeuro{} filter re-tuned on the recording ($\beta$: 20 $\rightarrow$ 3) &
+Rest jitter 6.6 $\rightarrow$ 5.2~px, lag still below one frame \\
+A 28-term calibration model fitted the 9 points (65~px) but missed held-out dots by 871~px &
+Fewer terms (677~px), then iris features only (linear, ridge) &
+Gaze error on held-out dots: 871 $\rightarrow$ 677 $\rightarrow$ 377~px \\
+The gaze cursor flickered, mostly vertically &
+Fixation stabiliser with a taller-than-wide ellipse &
+Frame-to-frame jumps (90th pct.): 73--82 $\rightarrow$ 15--19~px \\
+A relaxed thumb brushing the middle finger right-clicked; small hand drift turned clicks into drags &
+Right-click needs a 0.35~s hold; 0.5~s grace after the hand appears; drag threshold 4 $\rightarrow$ 10\,\% &
+False right-clicks 3 $\rightarrow$ 0; accidental drags 40 $\rightarrow$ 8 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%% ---------------------------------------------------------------------------
+\section{Discussion}
+
+\paragraph{Control is an interaction problem.} The largest gains came from interaction techniques rather
+than better tracking: rollback, palm normalisation, hysteresis and debouncing turn the same landmarks into
+far more trustworthy clicks. Rollback in particular is cheap (a short history of cursor positions) and
+addresses an effect that tracking accuracy alone cannot remove.
+
+\paragraph{Real users are not the model.} Our simulations assumed an open resting hand, short pinches,
+modest tremor and a usable vertical gaze signal. All four assumptions were wrong for at least one real
+session, and several parameters chosen in simulation had to change. Simulation was valuable for isolating
+decisions; testing on real recordings was necessary to make them work. Recording raw landmarks and
+replaying both versions made each change measurable instead of anecdotal.
+
+\paragraph{Division of labour.} Webcam gaze is coarse (about 4\textdegree{}) and weak vertically, which
+makes it suitable for large targets and for moving attention, while the hand provides precise selection.
+This supports the hybrid design and suggests a MAGIC-style \cite{zhai1999magic} combination, gaze to
+move the cursor and pinch to click, as a next step.
+
+\paragraph{Limitations.} The live evaluation has one participant, the author, who knew the system; it
+validates the design and the simulation trends but is not evidence of general usability. The simulations
+depend on stated noise and behaviour models. The first prototype's logic was replayed at its own measured
+frame rate, which is part of its disadvantage. Gaze accuracy was measured on one screen and one person.
+The cursor backend is Windows-first. Mid-air pointing can be tiring over long sessions, which our
+measures do not yet capture.
+
+\paragraph{Future work.} Run the implemented within-subjects study with 8--12 participants (mouse, hand,
+gaze, hybrid; throughput, error rate, SUS, NASA-TLX); add gaze-plus-pinch selection; and adapt thresholds
+per user from a short calibration of hand pose and pinch duration.
+
+%% ---------------------------------------------------------------------------
+\section{Conclusion}
+We presented a webcam-only hybrid hand-and-gaze interface designed around one question: can users trust
+every click? Interaction techniques for each failure mode (adaptive smoothing, palm-normalised pinch with
+click rollback, a stabilised gaze mode with deliberate blinks, and debounced arbitration with visible
+feedback) raised the frame rate from 6 to 30~fps and, on identical live recordings, raised pinch-click F1
+from 0.59 to 0.87, removed accidental clicks while holding, and halved the click error. Testing the system
+on ourselves exposed and fixed failures that simulation could not reveal. The study kit is ready for a
+multi-participant evaluation.
+
+\begin{acks}
+This work was carried out for CSE~518 (Human--Computer Interaction) at Stony Brook University. It uses
+MediaPipe and OpenCV.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

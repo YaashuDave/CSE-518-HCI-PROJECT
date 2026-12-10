@@ -1,0 +1,5 @@
+{
+  "first_prototype_click_error_px_median": 88,
+  "current_click_error_px_median": 44,
+  "method": "session 20261123_220636, 15 cued pinches; first-prototype logic (full-frame mapping, EMA 0.2, abs. 0.04 pinch threshold, ~5.6 Hz) replayed on the same landmarks; error = distance between the click position and the cursor rest position in the 0.6 s before the cue (screen px)."
+}

@@ -1,0 +1,16 @@
+# Python 3.9 - 3.12 (MediaPipe wheels). Tested with Python 3.11 on Windows 11.
+mediapipe==0.10.14
+opencv-python>=4.8
+numpy>=1.24
+Pillow>=10.0
+pyautogui>=0.9.54        # cursor backend on macOS/Linux (Windows uses Win32 directly)
+
+# evaluation & analysis
+pandas>=2.0
+scipy>=1.10
+matplotlib>=3.7
+pytest>=7.0
+python-pptx>=0.6.21      # only for presentation/build_slides.py
+
+# optional: only needed to re-run the legacy baseline benchmark
+# dlib-bin

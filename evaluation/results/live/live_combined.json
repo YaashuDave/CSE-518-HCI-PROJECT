@@ -1,0 +1,162 @@
+{
+  "steady": {
+    "frames": 238,
+    "jitter_raw_px": 7.763377229085681,
+    "jitter_legacy_ema_px": 5.031558612173344,
+    "jitter_one_euro_px": 5.239427688214033,
+    "jitter_live_cursor_px": 6.318905872741918
+  },
+  "sweep": {
+    "lag_one_euro_ms": 0.0,
+    "lag_legacy_ema_ms": 96.77910001482815,
+    "err_one_euro_px": 50.62767633618621,
+    "err_legacy_ema_px": 146.44134030529975,
+    "hand_detected_fraction": 1.0
+  },
+  "presence": {
+    "detection_rate": 1.0,
+    "dropout_rate": 0.0,
+    "new_switches_per_min": 0.0,
+    "legacy_replay_switches_per_min": 0.0
+  },
+  "reading": {
+    "face_tracked_fraction": 1.0,
+    "blinks_detected": 6,
+    "blink_rate_per_min": 5.998030326814448,
+    "blink_duration_median_s": 0.2560619500145549,
+    "new_false_clicks_per_min": 0.0,
+    "new_as_recorded_false_clicks_per_min": 0.0,
+    "legacy_replay_false_clicks_per_min": 0.0
+  },
+  "blink": {
+    "face_tracked_fraction": 1.0,
+    "blinks_detected": 11,
+    "blink_rate_per_min": 15.713264015417456,
+    "blink_duration_median_s": 1.984648699988611,
+    "new": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 1,
+      "precision": 0.9090909090909091,
+      "recall": 1.0,
+      "f1": 0.9523809523809523
+    },
+    "new_as_recorded": {
+      "cues": 10,
+      "detected": 0,
+      "extra_clicks": 0,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "legacy_replay_note": "legacy needs a double blink, so single deliberate blinks are not a fair comparison; see 'reading' for its false-click rate"
+  },
+  "pinch": {
+    "new": {
+      "cues": 15,
+      "detected": 13,
+      "extra_clicks": 2,
+      "precision": 0.8666666666666667,
+      "recall": 0.8666666666666667,
+      "f1": 0.8666666666666667
+    },
+    "new_as_recorded": {
+      "cues": 15,
+      "detected": 5,
+      "extra_clicks": 1,
+      "precision": 0.8333333333333334,
+      "recall": 0.3333333333333333,
+      "f1": 0.47619047619047616
+    },
+    "legacy_replay": {
+      "cues": 15,
+      "detected": 15,
+      "extra_clicks": 21,
+      "precision": 0.4166666666666667,
+      "recall": 1.0,
+      "f1": 0.5882352941176471
+    },
+    "click_offset_px_median": 44.13057346155242,
+    "click_offset_without_rollback_px_median": 265.6996530509071,
+    "median_palm_size": 0.2915506426903531
+  },
+  "hold": {
+    "new": {
+      "cues": 5,
+      "detected": 1,
+      "extra_clicks": 0,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.33333333333333337
+    },
+    "new_as_recorded": {
+      "cues": 5,
+      "detected": 1,
+      "extra_clicks": 1,
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1": 0.28571428571428575
+    },
+    "legacy_replay": {
+      "cues": 5,
+      "detected": 3,
+      "extra_clicks": 14,
+      "precision": 0.17647058823529413,
+      "recall": 0.6,
+      "f1": 0.2727272727272727
+    },
+    "median_palm_size": 0.26926415035253304
+  },
+  "handoff": {
+    "cues": 8,
+    "switches_completed": 8,
+    "switch_latency_median_s": 1.3425418499828083,
+    "extra_switches_new": 0,
+    "legacy_replay_switches": 8,
+    "extra_switches_legacy": 0
+  },
+  "pinch_far": {
+    "new": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "new_as_recorded": {
+      "cues": 10,
+      "detected": 9,
+      "extra_clicks": 1,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9
+    },
+    "legacy_replay": {
+      "cues": 10,
+      "detected": 10,
+      "extra_clicks": 14,
+      "precision": 0.4166666666666667,
+      "recall": 1.0,
+      "f1": 0.5882352941176471
+    },
+    "click_offset_px_median": 49.492295613075534,
+    "click_offset_without_rollback_px_median": 201.27478304973252,
+    "median_palm_size": 0.1636779784011499
+  },
+  "fps_median": 31.100015344000063,
+  "gaze": {
+    "source": "session 20261123_221144, final model measured live on 9 held-out validation points",
+    "mean_error_px": 377.0347094728773,
+    "median_error_px": 437.27194377192814,
+    "mean_error_pct_of_width": 13.09148296780824,
+    "live_error_previous_model_px": 677.1803041459818,
+    "offline_refit_estimate_px": 340.05,
+    "calibration": {
+      "ok": true,
+      "samples": 273,
+      "mean_error_px": 199.63009913195347,
+      "max_error_px": 277.55528921637705
+    }
+  }
+}
